@@ -438,12 +438,12 @@
     </div>
   </div>
 
-  <!-- ASMENINĖ SENELIO ŽINUTĖ BROLIUI -->
+  <!-- ASMENINĖ SENELIO ŽINUTĖ BROLIUI (ATNAUJINTA Į 20:15) -->
   <div class="urgent-banner" id="urgent-banner">
     <div class="urgent-icon">📬</div>
     <div class="urgent-text">
       <div class="urgent-title">Skubus pranešimas iš rogių:</div>
-      <div class="urgent-msg">„Gavau tavo prašymą atskristi anksčiau! Paskubinau elnius – būsiu pas jus lygiai 20:00 val.! 🚀“</div>
+      <div class="urgent-msg">„Gavau tavo prašymą atskristi anksčiau! Paskubinau elnius – būsiu pas jus lygiai 20:15 val.! 🚀“</div>
     </div>
   </div>
 
@@ -462,11 +462,11 @@
     <div class="card">
       <div class="card-label">⏱️ Tikslas: Mūsų Namai</div>
       <div class="card-value" id="eta-timer">00:00:00</div>
-      <div class="card-sub" id="dist-km">Atvyksta 20:00!</div>
+      <div class="card-sub" id="dist-km">Atvyksta 20:15!</div>
     </div>
     <div class="card">
       <div class="card-label">🚀 Rogių greitis</div>
-      <div class="card-value" id="speed-val">22,400 km/h</div>
+      <div class="card-value" id="speed-val">21,800 km/h</div>
       <div class="card-sub" style="color:#00ff66;">⚡ MAKSIMALUS PAGREITIS</div>
     </div>
   </div>
@@ -481,7 +481,7 @@
 
   <script>
     /* ========================================================
-       1. TIKSLAS IR MARŠRUTAS (Išlaikytas vientisas kelias)
+       1. TIKSLAS IR MARŠRUTAS
        ======================================================== */
     const DESTINATION = {
       lat: 54.7970920,
@@ -600,7 +600,7 @@
     const destinationMarker = L.marker([DESTINATION.lat, DESTINATION.lng], { 
       icon: iconHouse,
       zIndexOffset: 5000 
-    }).addTo(map).bindPopup("<b>Mūsų Namai! 🎄</b><br>Senelis čia nusileis lygiai 20:00 val.!");
+    }).addTo(map).bindPopup("<b>Mūsų Namai! 🎄</b><br>Senelis čia nusileis lygiai 20:15 val.!");
 
     const santaMarker = L.marker([STOPS[0].lat, STOPS[0].lng], { 
       icon: iconSleighRight, 
@@ -618,7 +618,7 @@
     const visitedStops = new Set();
 
     /* ========================================================
-       4. GARSO SISTEMA (Su fejerverkų sprogimais!)
+       4. GARSO SISTEMA (Web Audio API)
        ======================================================== */
     let audioCtx = null;
     let isMuted = false;
@@ -638,7 +638,6 @@
       if (!audioCtx) initAudio();
     }, { once: true });
 
-    // FEJERVERKO SPROGIMO GARSAS (BOOM!)
     function playBoomSound() {
       if (isMuted || !audioCtx) return;
       const osc = audioCtx.createOscillator();
@@ -688,7 +687,7 @@
     }
 
     /* ========================================================
-       5. LAIKAS: STARTO 14:00 -> FINIŠAS 20:00!
+       5. LAIKAS: STARTO 14:00 -> FINIŠAS 20:15!
        ======================================================== */
     let isDemo = false;
     let demoStartTime = null;
@@ -698,7 +697,7 @@
       const now = new Date();
       const year = now.getFullYear();
       const start = new Date(year, 11, 24, 14, 0, 0);   // 14:00
-      const finish = new Date(year, 11, 24, 20, 0, 0);  // PAKEISTA Į 20:00!
+      const finish = new Date(year, 11, 24, 20, 15, 0);  // PAKEISTA Į 20:15!
       return { now, start, finish };
     }
 
@@ -763,7 +762,7 @@
         statusTitle.innerText = "TIESIOGINIS RADARAS";
         liveDot.style.background = "#00ff66";
         liveDot.style.boxShadow = "0 0 10px #00ff66";
-        // Progresas apskaičiuojamas iki 20:00!
+        // Progresas apskaičiuojamas iki 20:15!
         progress = (now - start) / (finish - start);
         flightActive = true;
       } else if (now >= finish && now.getMonth() === 11 && now.getDate() === 24) {
@@ -799,7 +798,7 @@
           document.getElementById('speed-val').innerText = "0 km/h (Mėto dovanas!)";
         } else {
           santaMarker.setIcon(movingWest ? iconSleighLeft : iconSleighRight);
-          document.getElementById('speed-val').innerText = "22,400 km/h";
+          document.getElementById('speed-val').innerText = "21,800 km/h";
         }
       }
 
@@ -844,7 +843,7 @@
         document.getElementById('cur-sub').innerText = "Dovanos jau vietoje! 🎄";
         santaMarker.setIcon(iconChimney);
 
-        // PALEIDŽIAMI FEJERVERKAI IR SPROGIMAI!
+        // FEJERVERKAI IR SPROGIMAI!
         if (!hasTriggeredArrival) {
           hasTriggeredArrival = true;
           document.getElementById('arrival-modal').classList.add('show');
@@ -933,7 +932,7 @@
         const p = fwParticles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.08; // Gravitacija
+        p.vy += 0.08;
         p.alpha -= p.decay;
 
         if (p.alpha <= 0) {
