@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Kalėdų Senelio Gyvas Radaras</title>
     
-    <!-- Itin patikimas Cloudflare CDN (niekada neužstringa) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
     
@@ -160,6 +159,17 @@
             100% { transform: scale(1.25) translateY(-5px); }
         }
 
+        /* SKAIDRIOS DOVANŲ IKONOS (BE JOKIŲ BALTŲ KVADRATŲ) */
+        .gift-clean-icon {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            font-size: 20px;
+            text-align: center;
+            line-height: 20px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
         /* KRENTANTIS SNIEGAS */
         .snow {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -196,7 +206,7 @@
         <div class="card green">
             <div class="card-label">🎁 Dovanų pristatyta</div>
             <div class="card-value" id="gift-counter">3,812,490,120</div>
-            <div class="card-sub" id="next-city">Kita stotelė: Tokijas</div>
+            <div class="card-sub" id="next-city">Pirma stotelė: Sibiras</div>
         </div>
 
         <div class="card yellow">
@@ -208,21 +218,25 @@
 
     <div id="map"></div>
 
-    <!-- Leaflet JS iš Cloudflare CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
         // TAVO TIKSLI NAMO VIETA:
         const MANO_NAMAI = [54.7970920, 25.2646571];
 
-        // Kelionė prasideda Laplandijoje (Senelio kaimelyje)
+        // DIDELIS MARŠRUTAS APLINK VISĄ PASAULĮ:
         const marsrutas = [
             { pos: [66.5436, 25.8472], name: "Laplandija (Senelio Kaimelis 🎅)" },
-            { pos: [55.7558, 37.6173], name: "Maskva" },
-            { pos: [35.6762, 139.6503], name: "Tokijas (Japonija)" },
+            { pos: [62.0355, 129.6755], name: "Sibirietiškas Jakutskas" },
+            { pos: [-18.1416, 178.4419], name: "Fidžio Salos (Ramusis vandenynas)" },
+            { pos: [-36.8485, 174.7633], name: "Oklandas (Naujoji Zelandija)" },
             { pos: [-33.8688, 151.2093], name: "Sidnėjus (Australija)" },
+            { pos: [35.6762, 139.6503], name: "Tokijas (Japonija)" },
+            { pos: [39.9042, 116.4074], name: "Pekinas (Kinija)" },
+            { pos: [1.3521, 103.8198], name: "Singapūras" },
             { pos: [28.6139, 77.2090], name: "Naujasis Delis (Indija)" },
             { pos: [25.2048, 55.2708], name: "Dubajus (JAE)" },
-            { pos: [30.0444, 31.2357], name: "Kairas (Egiptas)" },
+            { pos: [-1.2921, 36.8219], name: "Nairobis (Kenija, Afrika)" },
+            { pos: [29.9792, 31.1342], name: "Gizos Piramidės (Egiptas)" },
             { pos: [41.9028, 12.4964], name: "Roma (Italija)" },
             { pos: [48.8566, 2.3522], name: "Paryžius (Prancūzija)" },
             { pos: [51.5074, -0.1278], name: "Londonas (Anglija)" },
@@ -234,23 +248,20 @@
             { pos: MANO_NAMAI, name: "TAVO KIEMAS! 🎄🎁" }
         ];
 
-        // Žemėlapis – centruotas ties Europa ir Laplandija, kad iškart matytųsi žemynas!
         const map = L.map('map', { 
             zoomControl: false,
             minZoom: 3,
             maxZoom: 18
         }).setView([58.0, 25.0], 4);
         
-        // PAKEISTA Į ESRI WORLD STREET MAP: Niekada neblokuoja, itin spalvingas ir patikimas
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Esri, HERE, Garmin',
             maxZoom: 18
         }).addTo(map);
 
-        // Užtikriname, kad žemėlapis iškart užpildytų visą ekraną
         setTimeout(() => { map.invalidateSize(); }, 300);
 
-        // Senelio rogės su elniais
+        // SENELIO ROGĖS
         const santaIcon = L.divIcon({ 
             className: 'santa-custom-icon', 
             html: `
@@ -263,7 +274,7 @@
             iconAnchor: [37, 27] 
         });
 
-        // Tavo namo žymeklis
+        // NAMO ŽYMEKLIS
         const homeIcon = L.divIcon({ 
             className: 'home-marker', 
             html: '⭐🏠🎄', 
@@ -274,20 +285,12 @@
         const santaMarker = L.marker(marsrutas[0].pos, { icon: santaIcon }).addTo(map);
         L.marker(MANO_NAMAI, { icon: homeIcon }).addTo(map).bindPopup("<b>Čia 21:00 val. nusileis Kalėdų Senelis!</b>");
 
-        // Dovanėlių dėžutės miestuose
-        marsrutas.slice(1, -1).forEach(m => {
-            const giftIcon = L.divIcon({
-                html: '<span style="font-size: 18px;">🎁</span>',
-                iconSize: [20, 20],
-                iconAnchor: [10, 10]
-            });
-            L.marker(m.pos, { icon: giftIcon }).addTo(map).bindPopup(`<b>${m.name}</b><br>Dovanos bus pristatytos!`);
-        });
+        // PĖDSAKŲ LINIJOS (TIK UŽ NUGAROS! Pradžioje jos tuščios!)
+        const trailBackGold = L.polyline([], { color: '#ffd700', weight: 6, opacity: 0.9, dashArray: '8, 12' }).addTo(map);
+        const trailBackRed = L.polyline([], { color: '#e53935', weight: 2, opacity: 0.7 }).addTo(map);
 
-        // Švytinti auksinė kelio linija
-        const pathCoords = marsrutas.map(p => p.pos);
-        L.polyline(pathCoords, { color: '#ffd700', weight: 5, opacity: 0.9, dashArray: '8, 12' }).addTo(map);
-        L.polyline(pathCoords, { color: '#d32f2f', weight: 2, opacity: 0.6 }).addTo(map);
+        // Masyvas saugoti dovanėlių žymekliams, kurie atsiras tik aplankius miestą
+        const spawnedGifts = [];
 
         function getDistance(c1, c2) {
             const R = 6371;
@@ -338,7 +341,7 @@
             let progress = 0;
 
             if (isDemo) {
-                demoProg = (demoProg + 0.0015) % 1;
+                demoProg = (demoProg + 0.0014) % 1;
                 progress = demoProg;
             } else {
                 const totalDuration = arrivalTime - startTime;
@@ -359,6 +362,11 @@
                 distEl.innerText = "Atvyko: 0 km!";
                 nextCityEl.innerText = "Visos dovanos išdalintos!";
                 speedEl.innerText = "0 km/val. (Rogės nusileido)";
+
+                // Parodyti visą pėdsaką
+                const fullPath = marsrutas.map(m => m.pos);
+                trailBackGold.setLatLngs(fullPath);
+                trailBackRed.setLatLngs(fullPath);
                 return;
             }
 
@@ -369,9 +377,13 @@
                 distEl.innerText = `Iki tavo kiemo: ${getDistance(marsrutas[0].pos, MANO_NAMAI).toLocaleString()} km`;
                 nextCityEl.innerText = `Pirma stotelė: ${marsrutas[1].name}`;
                 speedEl.innerText = "0 km/val. (Kraunamos dovanos)";
+
+                trailBackGold.setLatLngs([]);
+                trailBackRed.setLatLngs([]);
                 return;
             }
 
+            // Apskaičiuoti dabartinę poziciją
             const totalSegs = marsrutas.length - 1;
             const currentSeg = Math.min(Math.floor(progress * totalSegs), totalSegs - 1);
             const segProg = (progress * totalSegs) - currentSeg;
@@ -385,6 +397,41 @@
 
             santaMarker.setLatLng(currentPos);
             map.panTo(currentPos, { animate: true, duration: 1 });
+
+            // PĖDSAKŲ LINIJA: Formuojama TIK IŠ TŲ VIETŲ, KURIAS JAU APLANKĖ!
+            const passedTrail = [];
+            for (let i = 0; i <= currentSeg; i++) {
+                passedTrail.push(marsrutas[i].pos);
+            }
+            passedTrail.push(currentPos); // Pridėti dabartinį tašką
+
+            trailBackGold.setLatLngs(passedTrail);
+            trailBackRed.setLatLngs(passedTrail);
+
+            // DOVANĖLIŲ ATSIRADIMAS: Numeta dovanėlę į miestą TIK KAI JĮ JAU APLANKĖ!
+            for (let i = 1; i <= currentSeg; i++) {
+                if (!spawnedGifts[i] && i < marsrutas.length - 1) {
+                    const cleanGiftIcon = L.divIcon({
+                        className: 'gift-clean-icon',
+                        html: '🎁',
+                        iconSize: [22, 22],
+                        iconAnchor: [11, 11]
+                    });
+                    const gMarker = L.marker(marsrutas[i].pos, { icon: cleanGiftIcon }).addTo(map)
+                        .bindPopup(`<b>${marsrutas[i].name}</b><br>✅ Dovanos pristatytos!`);
+                    spawnedGifts[i] = gMarker;
+                }
+            }
+
+            // Jei atsukamas demo atgal, išvalyti dovanas ateityje
+            if (isDemo) {
+                for (let i = currentSeg + 1; i < marsrutas.length - 1; i++) {
+                    if (spawnedGifts[i]) {
+                        map.removeLayer(spawnedGifts[i]);
+                        spawnedGifts[i] = null;
+                    }
+                }
+            }
 
             const km = getDistance(currentPos, MANO_NAMAI);
             distEl.innerText = `Iki tavo kiemo: tik ${km.toLocaleString()} km!`;
