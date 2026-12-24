@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Kalėdų Senelio Gyvas Radaras</title>
     
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Itin patikimas Cloudflare CDN (niekada neužstringa) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
     
     <style>
@@ -13,10 +14,15 @@
         body, html { 
             margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
             font-family: 'Fredoka', cursive, sans-serif;
-            background: #aad3df;
+            background: #2b5b84;
         }
         
-        #map { height: 100%; width: 100%; background: #aad3df; }
+        #map { 
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%; 
+            z-index: 1;
+        }
 
         /* VIRŠUTINIS SKYDELIS */
         .header-bar {
@@ -26,35 +32,35 @@
             transform: translateX(-50%);
             z-index: 1000;
             display: flex;
-            gap: 12px;
+            gap: 10px;
             align-items: center;
-            width: 90%;
+            width: 92%;
             max-width: 550px;
         }
 
         .main-status {
             flex-grow: 1;
-            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            background: linear-gradient(135deg, #d32f2f, #9a0007);
             border: 3px solid #ffd54f;
-            border-radius: 30px;
-            padding: 8px 18px;
+            border-radius: 25px;
+            padding: 8px 16px;
             color: white;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
             text-align: center;
         }
 
-        .main-status h2 { margin: 0; font-size: 13px; text-transform: uppercase; color: #ffe082; letter-spacing: 1px; }
-        .main-status p { margin: 2px 0 0; font-size: 16px; font-weight: 700; }
+        .main-status h2 { margin: 0; font-size: 12px; text-transform: uppercase; color: #ffe082; letter-spacing: 1px; }
+        .main-status p { margin: 2px 0 0; font-size: 15px; font-weight: 700; }
 
         .btn-round {
             background: #ffd54f;
             border: 3px solid white;
             border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            font-size: 24px;
+            width: 48px;
+            height: 48px;
+            font-size: 22px;
             cursor: pointer;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -65,7 +71,7 @@
         /* DEMO IR KAMEROS MYGTUKAI */
         .controls-bar {
             position: absolute;
-            bottom: 125px;
+            bottom: 115px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 1000;
@@ -82,7 +88,7 @@
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             font-family: inherit;
         }
 
@@ -94,7 +100,7 @@
             transform: translateX(-50%);
             z-index: 1000;
             display: flex;
-            gap: 12px;
+            gap: 10px;
             width: 94%;
             max-width: 800px;
         }
@@ -102,9 +108,9 @@
         .card {
             flex: 1;
             background: white;
-            border-radius: 20px;
+            border-radius: 18px;
             padding: 10px 14px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
             border: 3px solid #fff;
         }
 
@@ -112,26 +118,26 @@
         .card.yellow { background: #ffb300; color: #212121; }
 
         .card-label { font-size: 11px; text-transform: uppercase; font-weight: 700; opacity: 0.9; }
-        .card-value { font-size: 18px; font-weight: 700; margin-top: 3px; }
+        .card-value { font-size: 17px; font-weight: 700; margin-top: 2px; }
         .card-sub { font-size: 12px; margin-top: 2px; opacity: 0.9; }
 
-        /* SENELIO ROGĖS */
+        /* SENELIO ŽYMEKLIS */
         .santa-container {
             position: relative;
             cursor: pointer;
-            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.4));
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4));
             animation: floatSleigh 1.8s ease-in-out infinite alternate;
         }
 
         @keyframes floatSleigh {
-            0% { transform: translateY(0px) rotate(-3deg); }
-            100% { transform: translateY(-12px) rotate(4deg); }
+            0% { transform: translateY(0px) rotate(-2deg); }
+            100% { transform: translateY(-10px) rotate(3deg); }
         }
 
         .santa-bubble {
             position: absolute;
-            top: -30px;
-            left: 20px;
+            top: -28px;
+            left: 10px;
             background: #fff;
             color: #d32f2f;
             font-weight: bold;
@@ -145,16 +151,16 @@
 
         /* NAMO ŽYMEKLIS */
         .home-marker {
-            font-size: 38px;
+            font-size: 36px;
             animation: bounceHome 1.2s infinite alternate;
-            filter: drop-shadow(0 4px 10px rgba(255,215,0,0.8));
+            filter: drop-shadow(0 4px 10px rgba(255,215,0,0.9));
         }
         @keyframes bounceHome {
             0% { transform: scale(1); }
-            100% { transform: scale(1.3) translateY(-5px); }
+            100% { transform: scale(1.25) translateY(-5px); }
         }
 
-        /* SNIEGAS */
+        /* KRENTANTIS SNIEGAS */
         .snow {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
             pointer-events: none; z-index: 999;
@@ -176,7 +182,7 @@
         <button class="btn-round" onclick="sayHoHoHo()" title="Paspausk mane!">🎅</button>
         <div class="main-status">
             <h2 id="top-title">✨ KALĖDŲ SENELIO SKRYDŽIO RADARAS ✨</h2>
-            <p id="top-msg">Ruošiamos rogės Šiaurės ašigalyje...</p>
+            <p id="top-msg">Ruošiamos rogės Laplandijoje...</p>
         </div>
         <button class="btn-round" onclick="toggleAudio()" title="Kalėdiniai varpeliai">🔔</button>
     </div>
@@ -190,7 +196,7 @@
         <div class="card green">
             <div class="card-label">🎁 Dovanų pristatyta</div>
             <div class="card-value" id="gift-counter">3,812,490,120</div>
-            <div class="card-sub" id="next-city">Kita stotelė: Šiaurės ašigalis</div>
+            <div class="card-sub" id="next-city">Kita stotelė: Tokijas</div>
         </div>
 
         <div class="card yellow">
@@ -202,76 +208,250 @@
 
     <div id="map"></div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet JS iš Cloudflare CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
+        // TAVO TIKSLI NAMO VIETA:
         const MANO_NAMAI = [54.7970920, 25.2646571];
 
+        // Kelionė prasideda Laplandijoje (Senelio kaimelyje)
         const marsrutas = [
-            { pos: [80.0, 150.0], name: "Šiaurės ašigalis (Startas!)" },
-            { pos: [-36.8485, 174.7633], name: "Oklandas (Naujoji Zelandija)" },
-            { pos: [-33.8688, 151.2093], name: "Sidnėjus (Australija)" },
+            { pos: [66.5436, 25.8472], name: "Laplandija (Senelio Kaimelis 🎅)" },
+            { pos: [55.7558, 37.6173], name: "Maskva" },
             { pos: [35.6762, 139.6503], name: "Tokijas (Japonija)" },
-            { pos: [39.9042, 116.4074], name: "Pekinas (Kinija)" },
+            { pos: [-33.8688, 151.2093], name: "Sidnėjus (Australija)" },
             { pos: [28.6139, 77.2090], name: "Naujasis Delis (Indija)" },
             { pos: [25.2048, 55.2708], name: "Dubajus (JAE)" },
-            { pos: [41.0082, 28.9784], name: "Stambulas" },
+            { pos: [30.0444, 31.2357], name: "Kairas (Egiptas)" },
             { pos: [41.9028, 12.4964], name: "Roma (Italija)" },
-            { pos: [48.8566, 2.3522], name: "Paryžius" },
-            { pos: [52.5200, 13.4050], name: "Berlynas" },
-            { pos: [52.2297, 21.0122], name: "Varšuva" },
+            { pos: [48.8566, 2.3522], name: "Paryžius (Prancūzija)" },
+            { pos: [51.5074, -0.1278], name: "Londonas (Anglija)" },
+            { pos: [52.5200, 13.4050], name: "Berlynas (Vokietija)" },
+            { pos: [52.2297, 21.0122], name: "Varšuva (Lenkija)" },
             { pos: [55.7033, 21.1443], name: "Klaipėda" },
             { pos: [54.8985, 23.9036], name: "Kaunas" },
-            { pos: [54.6872, 25.2797], name: "Vilnius (Centras)" },
+            { pos: [54.6872, 25.2797], name: "Vilniaus centras" },
             { pos: MANO_NAMAI, name: "TAVO KIEMAS! 🎄🎁" }
         ];
 
+        // Žemėlapis – centruotas ties Europa ir Laplandija, kad iškart matytųsi žemynas!
         const map = L.map('map', { 
             zoomControl: false,
             minZoom: 3,
             maxZoom: 18
-        }).setView(marsrutas[0].pos, 5);
+        }).setView([58.0, 25.0], 4);
         
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '© OpenStreetMap'
+        // PAKEISTA Į ESRI WORLD STREET MAP: Niekada neblokuoja, itin spalvingas ir patikimas
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Esri, HERE, Garmin',
+            maxZoom: 18
         }).addTo(map);
 
+        // Užtikriname, kad žemėlapis iškart užpildytų visą ekraną
+        setTimeout(() => { map.invalidateSize(); }, 300);
+
+        // Senelio rogės su elniais
         const santaIcon = L.divIcon({ 
             className: 'santa-custom-icon', 
             html: `
                 <div class="santa-container">
                     <div class="santa-bubble" id="speechBubble">HO HO HO! 🎅</div>
-                    <span style="font-size: 50px;">🛷🎅🦌</span>
+                    <span style="font-size: 46px;">🛷🎅🦌</span>
                 </div>
             `, 
-            iconSize: [80, 60], 
-            iconAnchor: [40, 30] 
+            iconSize: [75, 55], 
+            iconAnchor: [37, 27] 
         });
 
+        // Tavo namo žymeklis
         const homeIcon = L.divIcon({ 
             className: 'home-marker', 
             html: '⭐🏠🎄', 
-            iconSize: [45, 45], 
-            iconAnchor: [22, 22] 
+            iconSize: [40, 40], 
+            iconAnchor: [20, 20] 
         });
 
         const santaMarker = L.marker(marsrutas[0].pos, { icon: santaIcon }).addTo(map);
-        L.marker(MANO_NAMAI, { icon: homeIcon }).addTo(map).bindPopup("<b>Čia nusileis Kalėdų Senelis!</b>");
+        L.marker(MANO_NAMAI, { icon: homeIcon }).addTo(map).bindPopup("<b>Čia 21:00 val. nusileis Kalėdų Senelis!</b>");
 
+        // Dovanėlių dėžutės miestuose
         marsrutas.slice(1, -1).forEach(m => {
             const giftIcon = L.divIcon({
-                html: '🎁',
+                html: '<span style="font-size: 18px;">🎁</span>',
                 iconSize: [20, 20],
                 iconAnchor: [10, 10]
             });
-            L.marker(m.pos, { icon: giftIcon }).addTo(map).bindPopup(`<b>${m.name}</b><br>Dovanos pristatytos!`);
+            L.marker(m.pos, { icon: giftIcon }).addTo(map).bindPopup(`<b>${m.name}</b><br>Dovanos bus pristatytos!`);
         });
 
+        // Švytinti auksinė kelio linija
         const pathCoords = marsrutas.map(p => p.pos);
-        L.polyline(pathCoords, { color: '#ffd700', weight: 6, opacity: 0.9, dashArray: '10, 15' }).addTo(map);
-        L.polyline(pathCoords, { color: '#e53935', weight: 2, opacity: 0.6 }).addTo(map);
+        L.polyline(pathCoords, { color: '#ffd700', weight: 5, opacity: 0.9, dashArray: '8, 12' }).addTo(map);
+        L.polyline(pathCoords, { color: '#d32f2f', weight: 2, opacity: 0.6 }).addTo(map);
 
         function getDistance(c1, c2) {
             const R = 6371;
             const dLat = (c2[0] - c1[0]) * Math.PI / 180;
-            const dLon 
+            const dLon = (c2[1] - c1[1]) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(c1[0] * Math.PI / 180) * Math.cos(c2[0] * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+        }
+
+        // Dovanų skaitiklis
+        let baseGifts = 4210120190;
+        setInterval(() => {
+            baseGifts += Math.floor(Math.random() * 800) + 100;
+            document.getElementById('gift-counter').innerText = baseGifts.toLocaleString();
+        }, 400);
+
+        // DEMO REŽIMAS
+        let isDemo = false;
+        let demoProg = 0;
+
+        function toggleDemo() {
+            isDemo = !isDemo;
+            const btn = document.getElementById('demoBtn');
+            if (isDemo) {
+                btn.innerText = "⏹️ Sustabdyti";
+                btn.style.background = "#ffd54f";
+                sayHoHoHo();
+            } else {
+                btn.innerText = "🚀 Žiūrėti skrydžio demonstraciją";
+                btn.style.background = "#ffffff";
+            }
+        }
+
+        function centerOnSanta() {
+            map.setView(santaMarker.getLatLng(), 5);
+        }
+
+        function updateSantaTracker() {
+            const now = new Date();
+            const year = now.getFullYear();
+
+            // KŪČIŲ LAIKAS: STARTAS 14:00 VAL., NUSILEIDIMAS 21:00 VAL.
+            const startTime = new Date(year, 11, 24, 14, 0, 0);
+            const arrivalTime = new Date(year, 11, 24, 21, 0, 0);
+
+            let progress = 0;
+
+            if (isDemo) {
+                demoProg = (demoProg + 0.0015) % 1;
+                progress = demoProg;
+            } else {
+                const totalDuration = arrivalTime - startTime;
+                const elapsed = now - startTime;
+                progress = elapsed / totalDuration;
+            }
+
+            const topMsg = document.getElementById('top-msg');
+            const distEl = document.getElementById('dist-to-home');
+            const nextCityEl = document.getElementById('next-city');
+            const speedEl = document.getElementById('speed-indicator');
+
+            // Jei po 21:00 val.
+            if (!isDemo && now >= arrivalTime) {
+                santaMarker.setLatLng(MANO_NAMAI);
+                map.setView(MANO_NAMAI, 16);
+                topMsg.innerHTML = "🎉 <b>SENELIS NUSILEIDO TAVO KIEME! DOVANOS JAU ČIA!</b> 🎁";
+                distEl.innerText = "Atvyko: 0 km!";
+                nextCityEl.innerText = "Visos dovanos išdalintos!";
+                speedEl.innerText = "0 km/val. (Rogės nusileido)";
+                return;
+            }
+
+            // Jei dar nėra 14:00 val.
+            if (!isDemo && progress < 0) {
+                santaMarker.setLatLng(marsrutas[0].pos);
+                topMsg.innerHTML = "❄️ Senelis ruošia dovanas Laplandijoje! Startas 14:00 val.!";
+                distEl.innerText = `Iki tavo kiemo: ${getDistance(marsrutas[0].pos, MANO_NAMAI).toLocaleString()} km`;
+                nextCityEl.innerText = `Pirma stotelė: ${marsrutas[1].name}`;
+                speedEl.innerText = "0 km/val. (Kraunamos dovanos)";
+                return;
+            }
+
+            const totalSegs = marsrutas.length - 1;
+            const currentSeg = Math.min(Math.floor(progress * totalSegs), totalSegs - 1);
+            const segProg = (progress * totalSegs) - currentSeg;
+
+            const p1 = marsrutas[currentSeg].pos;
+            const p2 = marsrutas[currentSeg + 1].pos;
+
+            const lat = p1[0] + (p2[0] - p1[0]) * segProg;
+            const lng = p1[1] + (p2[1] - p1[1]) * segProg;
+            const currentPos = [lat, lng];
+
+            santaMarker.setLatLng(currentPos);
+            map.panTo(currentPos, { animate: true, duration: 1 });
+
+            const km = getDistance(currentPos, MANO_NAMAI);
+            distEl.innerText = `Iki tavo kiemo: tik ${km.toLocaleString()} km!`;
+            nextCityEl.innerText = `Kita stotelė: ${marsrutas[currentSeg + 1].name}`;
+
+            const spd = Math.floor(7400 + Math.sin(progress * 15) * 600);
+            speedEl.innerText = `${spd.toLocaleString()} km/val.`;
+
+            if (isDemo) {
+                topMsg.innerHTML = `[DEMO] Skrenda virš: <b>${marsrutas[currentSeg].name}</b>`;
+            } else {
+                const mins = Math.max(0, Math.round((arrivalTime - now) / 60000));
+                const h = Math.floor(mins / 60);
+                const m = mins % 60;
+                topMsg.innerHTML = `Nusileis tavo kieme už: <b>${h > 0 ? h + ' val. ' : ''}${m} min.</b>`;
+            }
+        }
+
+        setInterval(updateSantaTracker, 1000);
+        updateSantaTracker();
+
+        // GARSŲ SINTEZATORIUS
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+
+        function sayHoHoHo() {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            [0, 0.4, 0.8].forEach((time, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(120 - (i * 10), now + time);
+                gain.gain.setValueAtTime(0.3, now + time);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + time + 0.3);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + time);
+                osc.stop(now + time + 0.3);
+            });
+
+            const bubble = document.getElementById('speechBubble');
+            bubble.innerText = "HO HO HO! 🎅";
+            bubble.style.transform = "scale(1.3)";
+            setTimeout(() => bubble.style.transform = "scale(1)", 1000);
+        }
+
+        function toggleAudio() {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            [880, 987, 1046, 1318].forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + (idx * 0.15));
+                gain.gain.setValueAtTime(0.2, now + (idx * 0.15));
+                gain.gain.exponentialRampToValueAtTime(0.001, now + (idx * 0.15) + 0.5);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + (idx * 0.15));
+                osc.stop(now + (idx * 0.15) + 0.5);
+            });
+        }
+    </script>
+</body>
+</html>
