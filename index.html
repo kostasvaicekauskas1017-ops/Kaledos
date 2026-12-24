@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Kalėdų Senelio Radaras – Tiesioginis Skrydis</title>
   
-  <!-- Oficialus Leaflet CSS ir JS tiesiai iš unpkg (garantuotas užkrovimas) -->
+  <!-- Leaflet CSS ir JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -13,8 +13,8 @@
     :root {
       --primary: #d32f2f;
       --accent: #ffd700;
-      --bg-glass: rgba(18, 30, 49, 0.85);
-      --border-glass: rgba(255, 255, 255, 0.2);
+      --bg-glass: rgba(18, 30, 49, 0.88);
+      --border-glass: rgba(255, 255, 255, 0.22);
       --text: #ffffff;
       --text-dim: #cbd5e1;
       --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -38,31 +38,27 @@
       color: var(--text);
     }
 
-    /* Žemėlapis garantuotai užpildo visą ekraną */
     #map {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       z-index: 1;
       background: #0f1c2e;
     }
 
-    /* Sniegas virš žemėlapio */
-    #snow-canvas {
+    /* Sniegas ir Fejerverkai */
+    #snow-canvas, #fireworks-canvas {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1000;
     }
+    #snow-canvas { z-index: 1000; }
+    #fireworks-canvas { z-index: 1999; }
 
-    /* Viršutinis skydelis */
+    /* Viršutinis valdymo skydelis */
     .top-bar {
       position: absolute;
       top: 14px;
@@ -138,9 +134,7 @@
       transition: all 0.2s;
     }
 
-    .icon-btn:active {
-      transform: scale(0.92);
-    }
+    .icon-btn:active { transform: scale(0.92); }
 
     .demo-btn {
       background: linear-gradient(135deg, #ffd700, #ff9900);
@@ -156,11 +150,63 @@
       align-items: center;
       gap: 6px;
       box-shadow: 0 8px 20px rgba(255, 183, 3, 0.35);
-      transition: all 0.2s;
     }
 
-    .demo-btn:active {
-      transform: scale(0.95);
+    /* ASMENINĖ SENELIO ŽINUTĖ BROLIUI */
+    .urgent-banner {
+      position: absolute;
+      top: 68px;
+      top: max(68px, calc(env(safe-area-inset-top) + 54px));
+      left: 14px;
+      right: 14px;
+      z-index: 1010;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(211, 47, 47, 0.95), rgba(183, 28, 28, 0.95));
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 10px 16px;
+      box-shadow: 0 10px 30px rgba(211, 47, 47, 0.5);
+      backdrop-filter: blur(10px);
+      animation: bannerGlow 2s infinite alternate;
+    }
+
+    @keyframes bannerGlow {
+      0% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
+      100% { box-shadow: 0 0 30px rgba(255, 215, 0, 0.85); }
+    }
+
+    .urgent-icon {
+      font-size: 26px;
+      animation: bellShake 1.5s infinite;
+    }
+
+    @keyframes bellShake {
+      0%, 100% { transform: rotate(0); }
+      20% { transform: rotate(15deg); }
+      40% { transform: rotate(-15deg); }
+    }
+
+    .urgent-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .urgent-title {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .urgent-msg {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
     }
 
     /* Apatinės kortelės */
@@ -213,20 +259,16 @@
       font-weight: 600;
     }
 
-    /* ===================================================
-       RYŠKUS NAMELIO ŽYMEKLIS (Garantuotai matomas!)
-       =================================================== */
+    /* Mūsų namo smeigtukas */
     .home-pin-container {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      pointer-events: auto;
       cursor: pointer;
     }
 
-    /* Viršūnėlės etiketė */
     .home-pin-badge {
       background: #d32f2f;
       color: #ffd700;
@@ -247,7 +289,6 @@
       100% { transform: scale(1.05); box-shadow: 0 4px 20px rgba(255,215,0,0.9); }
     }
 
-    /* Smeigtuko kūnas su nameliu */
     .home-pin-body {
       width: 58px;
       height: 58px;
@@ -259,18 +300,13 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 8px 25px rgba(0,0,0,0.6);
-      position: relative;
     }
 
     .home-pin-icon {
       transform: rotate(45deg);
       font-size: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    /* Pulsuojantis radaro spindulys žemėje */
     .home-pin-pulse {
       position: absolute;
       bottom: -6px;
@@ -287,7 +323,6 @@
       100% { transform: scale(2.4); opacity: 0; }
     }
 
-    /* Dovanos miestuose */
     .gift-city-marker {
       background: transparent !important;
       border: none !important;
@@ -296,30 +331,24 @@
       justify-content: center;
       font-size: 24px;
       filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
-      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    @keyframes popIn {
-      0% { transform: scale(0); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    /* Atvykimo langas */
+    /* ŠVENTINIS ATVYKIMO MODALINIS LANGAS */
     .arrival-modal {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.9);
-      background: linear-gradient(135deg, rgba(211, 47, 47, 0.96), rgba(139, 0, 0, 0.96));
+      background: linear-gradient(135deg, rgba(211, 47, 47, 0.98), rgba(120, 0, 0, 0.98));
       border: 3px solid var(--accent);
-      padding: 24px;
-      border-radius: 24px;
+      padding: 30px 24px;
+      border-radius: 28px;
       text-align: center;
-      z-index: 2000;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-      backdrop-filter: blur(15px);
-      max-width: 90%;
-      width: 380px;
+      z-index: 2100;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.85);
+      backdrop-filter: blur(20px);
+      max-width: 92%;
+      width: 420px;
       display: none;
       opacity: 0;
       transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -331,37 +360,53 @@
       transform: translate(-50%, -50%) scale(1);
     }
 
+    .find-gifts-alert {
+      background: #ffd700;
+      color: #b71c1c;
+      font-size: 24px;
+      font-weight: 900;
+      padding: 14px 18px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 25px rgba(255, 215, 0, 0.7);
+      animation: alertPulse 0.8s infinite alternate;
+    }
+
+    @keyframes alertPulse {
+      0% { transform: scale(0.97); }
+      100% { transform: scale(1.05); }
+    }
+
     .arrival-modal h2 {
-      color: var(--accent);
-      font-size: 23px;
-      margin-bottom: 8px;
+      color: #ffffff;
+      font-size: 22px;
+      margin-bottom: 10px;
     }
 
     .arrival-modal p {
       font-size: 15px;
-      line-height: 1.4;
-      margin-bottom: 16px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+      color: #fff;
     }
 
     .arrival-btn {
-      background: var(--accent);
+      background: linear-gradient(135deg, #ffd700, #ff9900);
       color: #3e2723;
       border: none;
-      padding: 10px 24px;
-      font-size: 15px;
-      font-weight: 800;
-      border-radius: 20px;
+      padding: 14px 30px;
+      font-size: 17px;
+      font-weight: 900;
+      border-radius: 30px;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
     }
 
     @media (max-width: 600px) {
-      .dashboard {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .card-value {
-        font-size: 15px;
-      }
+      .urgent-msg { font-size: 12px; }
+      .dashboard { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .card-value { font-size: 15px; }
     }
   </style>
 </head>
@@ -370,14 +415,15 @@
   <!-- Žemėlapis -->
   <div id="map"></div>
 
-  <!-- Sniegas -->
+  <!-- Sniegas ir Fejerverkai -->
   <canvas id="snow-canvas"></canvas>
+  <canvas id="fireworks-canvas"></canvas>
 
   <!-- Viršutinis valdymo skydelis -->
   <div class="top-bar">
     <div class="status-badge">
       <div class="live-dot" id="live-dot"></div>
-      <div class="status-title" id="status-title">PASIRUOŠIMAS SKRYDŽIUI</div>
+      <div class="status-title" id="status-title">TIESIOGINIS RADARAS</div>
     </div>
     <div class="btn-group">
       <button class="demo-btn" id="demo-btn" onclick="startSimulation()">
@@ -392,40 +438,50 @@
     </div>
   </div>
 
+  <!-- ASMENINĖ SENELIO ŽINUTĖ BROLIUI -->
+  <div class="urgent-banner" id="urgent-banner">
+    <div class="urgent-icon">📬</div>
+    <div class="urgent-text">
+      <div class="urgent-title">Skubus pranešimas iš rogių:</div>
+      <div class="urgent-msg">„Gavau tavo prašymą atskristi anksčiau! Paskubinau elnius – būsiu pas jus lygiai 20:00 val.! 🚀“</div>
+    </div>
+  </div>
+
   <!-- Apatinės kortelės -->
   <div class="dashboard">
     <div class="card">
       <div class="card-label">📍 Dabartinė vieta</div>
-      <div class="card-value" id="cur-loc">Šiaurės Ašigalis</div>
-      <div class="card-sub" id="cur-sub">Kraunamos dovanos</div>
+      <div class="card-value" id="cur-loc">Kraunama...</div>
+      <div class="card-sub" id="cur-sub">Skrydis tęsiasi</div>
     </div>
     <div class="card">
       <div class="card-label">🎁 Pristatyta dovanų</div>
       <div class="card-value" id="gift-count">0</div>
-      <div class="card-sub" id="gift-rate">+50,000 / sek.</div>
+      <div class="card-sub" id="gift-rate">+75,000 / sek.</div>
     </div>
     <div class="card">
       <div class="card-label">⏱️ Tikslas: Mūsų Namai</div>
       <div class="card-value" id="eta-timer">00:00:00</div>
-      <div class="card-sub" id="dist-km">Skrydžio pradžia 14:00</div>
+      <div class="card-sub" id="dist-km">Atvyksta 20:00!</div>
     </div>
     <div class="card">
       <div class="card-label">🚀 Rogių greitis</div>
-      <div class="card-value" id="speed-val">0 km/h</div>
-      <div class="card-sub" id="status-sub">Laukiama starto</div>
+      <div class="card-value" id="speed-val">22,400 km/h</div>
+      <div class="card-sub" style="color:#00ff66;">⚡ MAKSIMALUS PAGREITIS</div>
     </div>
   </div>
 
-  <!-- Šventinis langas nusileidus -->
+  <!-- ŠVENTINIS LANGAS ATVYKUS SU ŠŪKIU -->
   <div class="arrival-modal" id="arrival-modal">
-    <h2>VALIO! SENELIS JAU ČIA! 🎅🎁</h2>
-    <p>Kalėdų Senelio elniai ką tik nusileido prie jūsų namo! Bėk pažiūrėti po eglute!</p>
-    <button class="arrival-btn" onclick="closeModal()">Ačiū, Kalėdų Seneli! 🎄</button>
+    <div class="find-gifts-alert">🏃‍♂️ EIK RASK DOVANAS! 🎁</div>
+    <h2>KALĖDŲ SENELIS JAU KIEME! 🎅✨</h2>
+    <p>Rogės ką tik nusileido prie jūsų namo! Senelis padėjo dovanas ir lekia toliau – bėk greičiau pažiūrėti po eglute!</p>
+    <button class="arrival-btn" onclick="closeModal()">BĖGU IEŠKOTI! 🎄</button>
   </div>
 
   <script>
     /* ========================================================
-       1. TIKSLAS IR MARŠRUTAS
+       1. TIKSLAS IR MARŠRUTAS (Išlaikytas vientisas kelias)
        ======================================================== */
     const DESTINATION = {
       lat: 54.7970920,
@@ -451,7 +507,7 @@
     ];
 
     /* ========================================================
-       2. GRAFIKA (Rogės ir Kaminas)
+       2. SVG GRAFIKA
        ======================================================== */
     const createSleighSVG = (flip) => `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60" width="110" height="45" style="transform: scaleX(${flip ? -1 : 1}); filter: drop-shadow(0 6px 10px rgba(0,0,0,0.6));">
@@ -505,31 +561,27 @@
     `;
 
     /* ========================================================
-       3. ŽEMĖLAPIO PALEIDIMAS (Apsaugotas nuo klaidų)
+       3. ŽEMĖLAPIO PALEIDIMAS
        ======================================================== */
     const map = L.map('map', {
-      center: [55.0, 24.0], // Centruojame ties Lietuva ir Šiaurės Europa
+      center: [55.0, 24.0],
       zoom: 4,
       minZoom: 2,
       maxZoom: 18,
       zoomControl: false
     });
 
-    // ESRI patikimas žemėlapis
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       attribution: '© Esri',
       maxZoom: 18
     }).addTo(map);
 
-    // Atskiras sluoksnis dovanoms
     const giftsLayer = L.layerGroup().addTo(map);
 
-    // Piktogramos
     const iconSleighRight = L.divIcon({ className: '', html: createSleighSVG(false), iconSize: [110, 45], iconAnchor: [55, 22] });
     const iconSleighLeft = L.divIcon({ className: '', html: createSleighSVG(true), iconSize: [110, 45], iconAnchor: [55, 22] });
     const iconChimney = L.divIcon({ className: '', html: chimneySVG, iconSize: [85, 85], iconAnchor: [42, 60] });
 
-    // YPATINGAI RYŠKUS IR GARANTUOTAI MATOMAS MŪSŲ NAMO ŽYMEKLIS
     const iconHouse = L.divIcon({
       className: '',
       html: `
@@ -545,19 +597,16 @@
       iconAnchor: [60, 85]
     });
 
-    // Pridedamas mūsų namo žymeklis
     const destinationMarker = L.marker([DESTINATION.lat, DESTINATION.lng], { 
       icon: iconHouse,
       zIndexOffset: 5000 
-    }).addTo(map).bindPopup("<b>Mūsų Namai! 🎄</b><br>Senelis čia nusileis lygiai 21:00 val.!");
+    }).addTo(map).bindPopup("<b>Mūsų Namai! 🎄</b><br>Senelis čia nusileis lygiai 20:00 val.!");
 
-    // Pridedamas Senelio žymeklis
     const santaMarker = L.marker([STOPS[0].lat, STOPS[0].lng], { 
       icon: iconSleighRight, 
       zIndexOffset: 6000 
     }).addTo(map);
 
-    // Skrydžio linija (tik UŽ Senelio!)
     const pastTrail = L.polyline([], {
       color: '#ffd700',
       weight: 4,
@@ -569,7 +618,7 @@
     const visitedStops = new Set();
 
     /* ========================================================
-       4. GARSO SISTEMA (Web Audio API)
+       4. GARSO SISTEMA (Su fejerverkų sprogimais!)
        ======================================================== */
     let audioCtx = null;
     let isMuted = false;
@@ -588,6 +637,22 @@
     document.addEventListener('pointerdown', () => {
       if (!audioCtx) initAudio();
     }, { once: true });
+
+    // FEJERVERKO SPROGIMO GARSAS (BOOM!)
+    function playBoomSound() {
+      if (isMuted || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.6);
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.6);
+    }
 
     function playJingle() {
       if (isMuted || !audioCtx) return;
@@ -613,7 +678,7 @@
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(120, audioCtx.currentTime + timeOffset);
         osc.frequency.exponentialRampToValueAtTime(75, audioCtx.currentTime + timeOffset + 0.22);
-        gain.gain.setValueAtTime(0.25, audioCtx.currentTime + timeOffset);
+        gain.gain.setValueAtTime(0.28, audioCtx.currentTime + timeOffset);
         gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + timeOffset + 0.22);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -623,17 +688,17 @@
     }
 
     /* ========================================================
-       5. SKRYDŽIO SIMULIACIJA IR LAIKAS
+       5. LAIKAS: STARTO 14:00 -> FINIŠAS 20:00!
        ======================================================== */
     let isDemo = false;
     let demoStartTime = null;
-    const DEMO_DURATION = 60000; // 60 sek. testas
+    const DEMO_DURATION = 60000;
 
     function calculateLiveTimes() {
       const now = new Date();
       const year = now.getFullYear();
-      const start = new Date(year, 11, 24, 14, 0, 0);
-      const finish = new Date(year, 11, 24, 21, 0, 0);
+      const start = new Date(year, 11, 24, 14, 0, 0);   // 14:00
+      const finish = new Date(year, 11, 24, 20, 0, 0);  // PAKEISTA Į 20:00!
       return { now, start, finish };
     }
 
@@ -644,6 +709,7 @@
       visitedStops.clear();
       giftsLayer.clearLayers();
       pastTrail.setLatLngs([]);
+      stopFireworks();
       playHoHoHo();
     }
 
@@ -666,8 +732,10 @@
     }
 
     /* ========================================================
-       6. RADARO CIKLAS (Atnaujinimas)
+       6. RADARO CIKLAS IR SKRYDŽIO KONTROLĖ
        ======================================================== */
+    let hasTriggeredArrival = false;
+
     function updateFlight() {
       const { now, start, finish } = calculateLiveTimes();
       const demoBtn = document.getElementById('demo-btn');
@@ -695,11 +763,12 @@
         statusTitle.innerText = "TIESIOGINIS RADARAS";
         liveDot.style.background = "#00ff66";
         liveDot.style.boxShadow = "0 0 10px #00ff66";
+        // Progresas apskaičiuojamas iki 20:00!
         progress = (now - start) / (finish - start);
         flightActive = true;
       } else if (now >= finish && now.getMonth() === 11 && now.getDate() === 24) {
         demoBtn.style.display = 'none';
-        statusTitle.innerText = "SENELIS NUSILEIDO!";
+        statusTitle.innerText = "SENELIS JAU ČIA!";
         progress = 1;
         flightFinished = true;
       } else {
@@ -730,7 +799,7 @@
           document.getElementById('speed-val').innerText = "0 km/h (Mėto dovanas!)";
         } else {
           santaMarker.setIcon(movingWest ? iconSleighLeft : iconSleighRight);
-          document.getElementById('speed-val').innerText = "14,850 km/h";
+          document.getElementById('speed-val').innerText = "22,400 km/h";
         }
       }
 
@@ -758,8 +827,9 @@
       document.getElementById('gift-count').innerText = curGifts.toLocaleString('lt-LT');
 
       const distToHome = getDistanceKm(currentLat, currentLng, DESTINATION.lat, DESTINATION.lng);
-      document.getElementById('dist-km').innerText = distToHome === 0 ? "Jau vietoje!" : `Liko: ${distToHome.toLocaleString('lt-LT')} km`;
+      document.getElementById('dist-km').innerText = distToHome === 0 ? "Jau kieme!" : `Liko: ${distToHome.toLocaleString('lt-LT')} km`;
 
+      // LAIKMATIS
       if (flightActive) {
         const msRemaining = isDemo ? Math.max(0, DEMO_DURATION - (Date.now() - demoStartTime)) : Math.max(0, finish - now);
         const hrs = Math.floor(msRemaining / 3600000);
@@ -771,36 +841,119 @@
         document.getElementById('eta-timer').innerText = "NUSILEIDO! 🎉";
         document.getElementById('speed-val').innerText = "0 km/h";
         document.getElementById('cur-loc').innerText = DESTINATION.name;
-        document.getElementById('cur-sub').innerText = "Dovanos po eglute! 🎄";
+        document.getElementById('cur-sub').innerText = "Dovanos jau vietoje! 🎄";
         santaMarker.setIcon(iconChimney);
-        document.getElementById('arrival-modal').classList.add('show');
-      } else {
-        const msToStart = Math.max(0, start - now);
-        const hrs = Math.floor(msToStart / 3600000);
-        const mins = Math.floor((msToStart % 3600000) / 60000);
-        const secs = Math.floor((msToStart % 60000) / 1000);
-        document.getElementById('eta-timer').innerText = 
-          `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        // PALEIDŽIAMI FEJERVERKAI IR SPROGIMAI!
+        if (!hasTriggeredArrival) {
+          hasTriggeredArrival = true;
+          document.getElementById('arrival-modal').classList.add('show');
+          startFireworks();
+          playBoomSound();
+          setTimeout(playHoHoHo, 400);
+        }
       }
     }
 
-    // Paleidžiame skaičiavimus iškart
     updateFlight();
     setInterval(updateFlight, 50);
 
-    // Žemėlapio centro sekimas
     setInterval(() => {
       if (isDemo || (calculateLiveTimes().now >= calculateLiveTimes().start && calculateLiveTimes().now < calculateLiveTimes().finish)) {
         map.panTo(santaMarker.getLatLng(), { animate: true, duration: 1.5 });
       }
     }, 4000);
 
-    // Apsauga nuo dydžio perskaičiavimo problemų
     setTimeout(() => map.invalidateSize(), 200);
     window.addEventListener('resize', () => map.invalidateSize());
 
     /* ========================================================
-       7. SNIEGAS
+       7. FEJERVERKŲ SPROGIMŲ VARIKLIS (Canvas Fireworks)
+       ======================================================== */
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let fwActive = false;
+    let fwParticles = [];
+
+    function resizeFw() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+    resizeFw();
+    window.addEventListener('resize', resizeFw);
+
+    function createExplosion(x, y) {
+      playBoomSound();
+      const colors = ['#ffd700', '#ff0055', '#00ff66', '#00e5ff', '#ffffff', '#ff9900'];
+      for (let i = 0; i < 60; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 7 + 2;
+        fwParticles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: Math.random() * 0.02 + 0.015,
+          size: Math.random() * 3 + 2
+        });
+      }
+    }
+
+    function startFireworks() {
+      fwActive = true;
+      let count = 0;
+      const interval = setInterval(() => {
+        if (!fwActive || count > 20) {
+          clearInterval(interval);
+          return;
+        }
+        createExplosion(
+          Math.random() * (fwCanvas.width * 0.8) + fwCanvas.width * 0.1,
+          Math.random() * (fwCanvas.height * 0.5) + fwCanvas.height * 0.1
+        );
+        count++;
+      }, 500);
+      animateFireworks();
+    }
+
+    function stopFireworks() {
+      fwActive = false;
+      fwParticles = [];
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      hasTriggeredArrival = false;
+    }
+
+    function animateFireworks() {
+      if (!fwActive && fwParticles.length === 0) return;
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08; // Gravitacija
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.fillStyle = p.color;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+      requestAnimationFrame(animateFireworks);
+    }
+
+    /* ========================================================
+       8. SNIEGAS
        ======================================================== */
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
@@ -812,7 +965,7 @@
       height = canvas.height = window.innerHeight;
     });
 
-    const flakes = Array.from({ length: 65 }, () => ({
+    const flakes = Array.from({ length: 60 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       r: Math.random() * 3 + 1,
